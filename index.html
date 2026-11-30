@@ -77,7 +77,7 @@ p{margin:0 0 20px}
 /* ---------- figures ---------- */
 .figtitle{font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; color:var(--gold); margin:0 0 10px; letter-spacing:.02em}
 .sheet .figtitle{color:var(--brand)}
-.cap{font-size:15px; line-height:1.62; color:rgba(239,237,232,.72); font-family:'Space Grotesk',sans-serif; max-width:70ch; margin:22px auto 0}
+.cap{font-size:15px; line-height:1.62; color:rgba(239,237,232,.72); font-family:'Space Grotesk',sans-serif; max-width:70ch; margin:22px 0 0}
 .sheet .cap{color:var(--muted)}
 
 /* controls */
@@ -122,7 +122,7 @@ p{margin:0 0 20px}
 .stage[aria-selected="true"] .si{color:var(--gold)}
 .stage::before{content:""; position:absolute; top:-1px; left:0; right:0; height:2px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .4s}
 .stage[aria-selected="true"]::before{transform:scaleX(1)}
-.sdetail{display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:40px; align-items:start; min-height:170px}
+.sdetail{display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:40px; align-items:start; min-height:148px}
 .sdetail h3{font-size:23px; margin-bottom:10px}
 .sdetail p{font-size:18px; color:rgba(239,237,232,.8); margin:0}
 .scount{text-align:right}
@@ -141,13 +141,14 @@ p{margin:0 0 20px}
 .layer.lit-edge{border-color:var(--gold); color:#fff}
 
 /* tradeoff */
-.trade{display:grid; grid-template-columns:repeat(2,1fr); gap:34px; align-items:end}
+.trade{display:grid; grid-template-columns:repeat(2,1fr); gap:34px; align-items:stretch}
 .tbar{border:1px solid var(--line-d); border-radius:14px; padding:22px; background:rgba(255,255,255,.035)}
 .tbar .n{font-family:'Space Grotesk',sans-serif; font-size:44px; font-weight:600; letter-spacing:-.025em; line-height:1}
 .tbar .l{font-family:'Space Grotesk',sans-serif; font-size:15px; color:rgba(239,237,232,.68); margin-top:8px; line-height:1.45}
 
 /* access + cite */
-.cols{display:grid; grid-template-columns:repeat(2,1fr); gap:46px}
+.cols{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:46px}
+.cols>*{min-width:0}
 .steps{counter-reset:s; list-style:none; padding:0; margin:0}
 .steps li{counter-increment:s; position:relative; padding-left:38px; margin:0 0 18px; font-size:18px}
 .steps li::before{content:counter(s); position:absolute; left:0; top:2px; width:25px; height:25px; border-radius:50%; border:1px solid var(--navy); color:var(--navy); font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; display:grid; place-items:center}
@@ -156,14 +157,15 @@ footer{border-top:1px solid var(--line); padding:40px 0 60px; font-family:'Space
 
 @media (max-width:900px){
   body{font-size:17.5px}
-  .pgrid,.stats,.cols,.trade{grid-template-columns:repeat(2,1fr)}
+  .pgrid,.stats,.cols,.trade{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pipe{grid-template-columns:repeat(3,1fr)}
   .sdetail,.model{grid-template-columns:1fr; gap:24px}
   .scount{text-align:left}
   .band,.sheet{padding:60px 0}
 }
 @media (max-width:560px){
-  .pgrid,.stats,.trade{grid-template-columns:1fr}
+  .pgrid,.stats,.cols,.trade{grid-template-columns:1fr}
+  pre{font-size:12px; padding:16px}
   .pipe{grid-template-columns:repeat(2,1fr)}
 }
 @media (prefers-reduced-motion:reduce){
@@ -255,7 +257,7 @@ footer{border-top:1px solid var(--line); padding:40px 0 60px; font-family:'Space
     <p class="lede" style="max-width:58ch;color:rgba(239,237,232,.82);margin-bottom:30px">
       Averaged over all 29 professions, not one cell. Each line is one behaviour; the gap is the distance between the two platforms.
     </p>
-    <svg class="slope" id="slope" viewBox="0 0 980 400" role="img" aria-label="Behaviour rates on LinkedIn compared with Reddit"></svg>
+    <svg class="slope" id="slope" viewBox="0 0 980 330" role="img" aria-label="Behaviour rates on LinkedIn compared with Reddit"></svg>
     <p class="cap">58,000 labelled posts, 500 per subpopulation and platform, labelled with the platform withheld. Direction of change agrees across <strong>all 29 professions on nine of the twelve</strong> largest-gap behaviours, with a correlation of 0.96 between profession-level shift profiles.</p>
   </div>
 </section>
@@ -467,48 +469,88 @@ var SHIFT = [
 
 function drawSlope(){
   var svg = document.getElementById('slope');
-  if (svg.dataset.drawn) return;
-  svg.dataset.drawn = '1';
-  var W = 980, H = 400, padT = 54, padB = 40, xL = 300, xR = 700;
-  var y = function(v){ return padT + (100 - v) / 100 * (H - padT - padB); };
+  var narrow = window.innerWidth < 700;
+  if (svg.dataset.mode === (narrow ? 'm' : 'd')) return;
+  svg.dataset.mode = narrow ? 'm' : 'd';
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+
   var ns = 'http://www.w3.org/2000/svg';
   function el(t, a){ var e = document.createElementNS(ns, t); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  var xMax = 80, TICKS = [0,20,40,60,80];
 
-  [['LinkedIn', xL, 'var(--li-d)'], ['Reddit', xR, 'var(--rd-d)']].forEach(function(c){
-    var t = el('text', {x:c[1], y:30, 'text-anchor':'middle', fill:c[2], 'font-size':17, 'font-weight':600});
-    t.textContent = c[0]; svg.appendChild(t);
+  var g = narrow
+    ? {vb:'0 0 420 334', x0:10,  x1:404, rowTop:74, rowGap:66, tickY:44, gTop:52,
+       fLab:17, fVal:14, fTick:12, r:6.5}
+    : {vb:'0 0 980 330', x0:290, x1:960, rowTop:92, rowGap:62, tickY:54, gTop:66,
+       fLab:15, fVal:14, fTick:13, r:7, labW:250};
+  svg.setAttribute('viewBox', g.vb);
+  var x = function(v){ return g.x0 + v / xMax * (g.x1 - g.x0); };
+  var lastY = g.rowTop + (SHIFT.length - 1) * g.rowGap + (narrow ? 46 : 26);
+
+  TICKS.forEach(function(t){
+    svg.appendChild(el('line', {x1:x(t), y1:g.gTop, x2:x(t), y2:lastY,
+      stroke:'rgba(255,255,255,.08)', 'stroke-width':1}));
+    var n = el('text', {x:x(t), y:g.tickY, 'text-anchor':'middle',
+      fill:'rgba(239,237,232,.42)', 'font-size':g.fTick});
+    n.textContent = t + '%'; svg.appendChild(n);
   });
-  [0,25,50,75,100].forEach(function(g){
-    svg.appendChild(el('line', {x1:xL, y1:y(g), x2:xR, y2:y(g), stroke:'rgba(255,255,255,.07)', 'stroke-width':1}));
+
+  [['LinkedIn', g.x0 + 6, 'var(--li-d)'], ['Reddit', g.x0 + (narrow ? 112 : 130), 'var(--rd-d)']]
+  .forEach(function(c){
+    svg.appendChild(el('circle', {cx:c[1], cy:narrow ? 14 : 22, r:6, fill:c[2]}));
+    var t = el('text', {x:c[1] + 13, y:narrow ? 19 : 27, fill:c[2],
+      'font-size':narrow ? 15 : 15, 'font-weight':600});
+    t.textContent = c[0]; svg.appendChild(t);
   });
 
   SHIFT.forEach(function(d, i){
-    var y1 = y(d.li), y2 = y(d.rd);
-    var line = el('line', {x1:xL, y1:y1, x2:xL, y2:y1, stroke:'rgba(255,255,255,.34)', 'stroke-width':2, 'stroke-linecap':'round'});
-    svg.appendChild(line);
-    svg.appendChild(el('circle', {cx:xL, cy:y1, r:6, fill:'var(--li-d)'}));
-    var c2 = el('circle', {cx:xL, cy:y1, r:6, fill:'var(--rd-d)'});
-    svg.appendChild(c2);
+    var top = g.rowTop + i * g.rowGap;
+    var yBar = narrow ? top + 20 : top;
+    var xa = x(d.li), xb = x(d.rd);
 
-    var lab = el('text', {x:xL - 22, y:y1 + 5, 'text-anchor':'end', fill:'rgba(239,237,232,.86)', 'font-size':15});
+    var lab = el('text', narrow
+      ? {x:g.x0 - 4, y:top, fill:'rgba(239,237,232,.88)', 'font-size':g.fLab}
+      : {x:g.labW, y:top + 5, 'text-anchor':'end', fill:'rgba(239,237,232,.88)', 'font-size':g.fLab});
     lab.textContent = d.l; svg.appendChild(lab);
-    var v1 = el('text', {x:xL - 22, y:y1 + 5, 'text-anchor':'end', fill:'transparent', 'font-size':15});
-    svg.appendChild(v1);
-    var pct1 = el('text', {x:xL + 16, y:y1 + 5, fill:'var(--li-d)', 'font-size':14, 'font-weight':600});
-    pct1.textContent = d.li + '%'; svg.appendChild(pct1);
-    var pct2 = el('text', {x:xR + 16, y:y1 + 5, fill:'var(--rd-d)', 'font-size':14, 'font-weight':600, opacity:0});
-    pct2.textContent = d.rd + '%'; svg.appendChild(pct2);
+
+    var line = el('line', {x1:xa, y1:yBar, x2:xa, y2:yBar,
+      stroke:'rgba(255,255,255,.3)', 'stroke-width':2.5, 'stroke-linecap':'round'});
+    svg.appendChild(line);
+    svg.appendChild(el('circle', {cx:xa, cy:yBar, r:g.r, fill:'var(--li-d)'}));
+
+    var vy = narrow ? yBar + 24 : yBar - 16;
+    var pa = el('text', {x:xa, y:vy, 'text-anchor':'middle', fill:'var(--li-d)',
+      'font-size':g.fVal, 'font-weight':600});
+    pa.textContent = d.li + '%'; svg.appendChild(pa);
+
+    var dot = el('circle', {cx:xa, cy:yBar, r:g.r, fill:'var(--rd-d)'});
+    svg.appendChild(dot);
+    var pb = el('text', {x:xa, y:vy, 'text-anchor':'middle', fill:'var(--rd-d)',
+      'font-size':g.fVal, 'font-weight':600, opacity:0});
+    pb.textContent = d.rd + '%'; svg.appendChild(pb);
+    if (Math.abs(xb - xa) < (narrow ? 34 : 46)) pb.setAttribute('y', vy + (narrow ? 19 : 42));
 
     setTimeout(function(){
-      line.style.transition = 'all 1.05s cubic-bezier(.22,.9,.3,1)';
-      c2.style.transition = 'all 1.05s cubic-bezier(.22,.9,.3,1)';
-      pct2.style.transition = 'opacity .5s .55s';
-      line.setAttribute('x2', xR); line.setAttribute('y2', y2);
-      c2.setAttribute('cx', xR); c2.setAttribute('cy', y2);
-      pct2.setAttribute('y', y2 + 5); pct2.setAttribute('opacity', 1);
-    }, 180 + i * 130);
+      var ease = '1.1s cubic-bezier(.22,.9,.3,1)';
+      line.style.transition = 'all ' + ease;
+      dot.style.transition = 'all ' + ease;
+      pb.style.transition = 'all ' + ease + ', opacity .45s .5s';
+      line.setAttribute('x2', xb);
+      dot.setAttribute('cx', xb);
+      pb.setAttribute('x', xb);
+      pb.setAttribute('opacity', 1);
+    }, 200 + i * 140);
   });
 }
+
+var slopeRz;
+window.addEventListener('resize', function(){
+  clearTimeout(slopeRz);
+  slopeRz = setTimeout(function(){
+    var svg = document.getElementById('slope');
+    if (svg && svg.dataset.mode) drawSlope();
+  }, 180);
+});
 
 /* ---------- Figure 4 ---------- */
 var METHODS = [
