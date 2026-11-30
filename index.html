@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CROPS: Holistic Simulation of Human Populations Across Platforms</title>
+<meta name="description" content="A cross-platform dataset linking 29 professional subpopulations across LinkedIn, Reddit, X and Quora: 4.46M posts, shared topic and aspect vocabularies, and a benchmark for cross-platform behavioural transfer.">
+<meta property="og:title" content="CROPS: Holistic Simulation of Human Populations Across Platforms">
+<meta property="og:description" content="The same profession, the same subject, four platforms. 4.46M posts across 29 professional subpopulations.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Vectorial AI */
+  --bg:#FFFDFA; --bg-tint:#FFF6EC; --card:#FFFFFF;
+  --ink:#404040; --ink-strong:#2B2B2B; --muted:#8A8A8A;
+  --brand:#E08940; --brand-soft:#FDBA74;
+  /* Berkeley */
+  --navy:#003262; --navy-deep:#001E3C; --gold:#FDB515; --rock:#3B7EA1;
+  /* platform brands: data only */
+  --li:#0A66C2; --xx:#000000; --rd:#FF4500; --qu:#B92B27;
+  --li-d:#4FA3F0; --xx-d:#F2F2F2; --rd-d:#FF7A45; --qu-d:#EC5F58;
+  --line:rgba(64,64,64,.13); --line-d:rgba(255,255,255,.16);
+  --measure:34rem;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:'Spectral',Georgia,serif; font-weight:400;
+  font-size:19px; line-height:1.72; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.ui{font-family:'Space Grotesk',system-ui,sans-serif}
+a{color:var(--brand); text-decoration:none; border-bottom:1px solid rgba(224,137,64,.35)}
+a:hover{border-bottom-color:var(--brand)}
+:focus-visible{outline:2px solid var(--gold); outline-offset:3px; border-radius:2px}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+.read{max-width:var(--measure); margin:0 auto}
+.band{background:var(--navy); color:#EFEDE8; padding:88px 0}
+.band h2,.band h3{color:#fff}
+.band a{color:var(--gold); border-bottom-color:rgba(253,181,21,.4)}
+.sheet{padding:84px 0}
+
+h2{font-size:30px; line-height:1.24; font-weight:600; letter-spacing:-.015em; margin:0 0 14px; color:var(--ink-strong)}
+h3{font-size:20px; font-weight:600; letter-spacing:-.01em; margin:0 0 8px}
+.lede{font-size:21px; line-height:1.66; color:var(--ink)}
+.note{font-size:15px; line-height:1.6; color:var(--muted); font-family:'Space Grotesk',sans-serif}
+.band .note{color:rgba(239,237,232,.62)}
+p{margin:0 0 20px}
+
+/* ---------- hero ---------- */
+.hero{padding:76px 0 56px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,var(--bg-tint),var(--bg))}
+.hero h1{
+  font-size:clamp(34px,5.4vw,58px); line-height:1.06; letter-spacing:-.03em;
+  font-weight:700; color:var(--ink-strong); margin:0 0 20px; max-width:16ch;
+}
+.hero h1 em{font-style:normal; color:var(--navy)}
+.sub{font-size:20px; color:var(--ink); max-width:46ch; margin:0 0 30px}
+.authors{font-family:'Space Grotesk',sans-serif; font-size:16px; line-height:1.9; color:var(--ink); margin:0 0 6px; max-width:60ch}
+.authors b{font-weight:500}
+.affil{font-family:'Space Grotesk',sans-serif; font-size:14px; color:var(--muted); margin:0 0 28px}
+.links{display:flex; flex-wrap:wrap; gap:10px}
+.pill{
+  font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:500;
+  padding:9px 18px; border-radius:999px; border:1px solid var(--navy);
+  color:var(--navy); background:transparent; border-bottom:1px solid var(--navy);
+  transition:background .18s,color .18s;
+}
+.pill:hover{background:var(--navy); color:#fff}
+.pill.solid{background:var(--navy); color:#fff}
+.pill.solid:hover{background:var(--navy-deep)}
+
+/* ---------- figures ---------- */
+.figtitle{font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; color:var(--gold); margin:0 0 10px; letter-spacing:.02em}
+.sheet .figtitle{color:var(--brand)}
+.cap{font-size:15px; line-height:1.62; color:rgba(239,237,232,.72); font-family:'Space Grotesk',sans-serif; max-width:70ch; margin:22px auto 0}
+.sheet .cap{color:var(--muted)}
+
+/* controls */
+.seg{display:inline-flex; gap:4px; padding:4px; border-radius:999px; background:rgba(255,255,255,.07); margin:0 0 26px; flex-wrap:wrap}
+.sheet .seg{background:rgba(64,64,64,.06)}
+.seg button{
+  font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:500;
+  padding:7px 15px; border-radius:999px; border:0; cursor:pointer;
+  background:transparent; color:rgba(239,237,232,.72); transition:background .16s,color .16s;
+}
+.sheet .seg button{color:var(--muted)}
+.seg button:hover{color:#fff}
+.sheet .seg button:hover{color:var(--ink-strong)}
+.seg button[aria-pressed="true"]{background:var(--gold); color:#2B2B2B}
+.sheet .seg button[aria-pressed="true"]{background:var(--brand); color:#fff}
+
+/* platform grid */
+.pgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin:6px 0 0}
+.pcard{border:1px solid var(--line-d); border-radius:14px; padding:20px 18px; background:rgba(255,255,255,.035)}
+.pname{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:17px; margin:0 0 2px}
+.pn{font-family:'Space Grotesk',sans-serif; font-size:13px; color:rgba(239,237,232,.55); margin:0 0 16px}
+.bar{margin:0 0 13px}
+.blab{display:flex; justify-content:space-between; font-family:'Space Grotesk',sans-serif; font-size:13px; color:rgba(239,237,232,.78); margin:0 0 5px}
+.btrack{height:7px; border-radius:4px; background:rgba(255,255,255,.1); overflow:hidden}
+.bfill{height:100%; width:0; border-radius:4px; transition:width 1s cubic-bezier(.22,.9,.3,1)}
+
+/* stat row */
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:26px; margin:0}
+.stat .n{font-family:'Space Grotesk',sans-serif; font-size:40px; font-weight:600; letter-spacing:-.025em; color:var(--navy); line-height:1}
+.band .stat .n{color:var(--gold)}
+.stat .l{font-family:'Space Grotesk',sans-serif; font-size:14px; color:var(--muted); margin-top:6px; line-height:1.4}
+.band .stat .l{color:rgba(239,237,232,.66)}
+
+/* pipeline */
+.pipe{display:grid; grid-template-columns:repeat(6,1fr); gap:0; margin:8px 0 30px; border-top:1px solid var(--line-d)}
+.stage{padding:20px 16px 0; border-right:1px solid var(--line-d); cursor:pointer; position:relative; background:none; text-align:left; font:inherit; color:inherit}
+.stage:last-child{border-right:0}
+.stage .si{font-family:'Space Grotesk',sans-serif; font-size:12px; font-weight:600; color:rgba(239,237,232,.4)}
+.stage .st{font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:500; margin:6px 0 0; color:rgba(239,237,232,.72); line-height:1.35}
+.stage[aria-selected="true"]{background:rgba(253,181,21,.07)}
+.stage[aria-selected="true"] .st{color:#fff}
+.stage[aria-selected="true"] .si{color:var(--gold)}
+.stage::before{content:""; position:absolute; top:-1px; left:0; right:0; height:2px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .4s}
+.stage[aria-selected="true"]::before{transform:scaleX(1)}
+.sdetail{display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:40px; align-items:start; min-height:170px}
+.sdetail h3{font-size:23px; margin-bottom:10px}
+.sdetail p{font-size:18px; color:rgba(239,237,232,.8); margin:0}
+.scount{text-align:right}
+.scount .n{font-family:'Space Grotesk',sans-serif; font-size:46px; font-weight:600; color:var(--gold); letter-spacing:-.025em; line-height:1}
+.scount .l{font-family:'Space Grotesk',sans-serif; font-size:14px; color:rgba(239,237,232,.6); margin-top:6px}
+
+/* slope chart */
+.slope{width:100%; height:auto}
+.slope text{font-family:'Space Grotesk',sans-serif}
+
+/* model anatomy */
+.model{display:grid; grid-template-columns:260px minmax(0,1fr); gap:44px; align-items:center}
+.mstack{display:flex; flex-direction:column; gap:7px}
+.layer{height:30px; border-radius:6px; border:1px solid var(--line-d); background:rgba(255,255,255,.05); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-size:12px; color:rgba(239,237,232,.5); transition:background .35s,border-color .35s,color .35s,transform .35s}
+.layer.lit{background:rgba(253,181,21,.2); border-color:var(--gold); color:#fff}
+.layer.lit-edge{border-color:var(--gold); color:#fff}
+
+/* tradeoff */
+.trade{display:grid; grid-template-columns:repeat(2,1fr); gap:34px; align-items:end}
+.tbar{border:1px solid var(--line-d); border-radius:14px; padding:22px; background:rgba(255,255,255,.035)}
+.tbar .n{font-family:'Space Grotesk',sans-serif; font-size:44px; font-weight:600; letter-spacing:-.025em; line-height:1}
+.tbar .l{font-family:'Space Grotesk',sans-serif; font-size:15px; color:rgba(239,237,232,.68); margin-top:8px; line-height:1.45}
+
+/* access + cite */
+.cols{display:grid; grid-template-columns:repeat(2,1fr); gap:46px}
+.steps{counter-reset:s; list-style:none; padding:0; margin:0}
+.steps li{counter-increment:s; position:relative; padding-left:38px; margin:0 0 18px; font-size:18px}
+.steps li::before{content:counter(s); position:absolute; left:0; top:2px; width:25px; height:25px; border-radius:50%; border:1px solid var(--navy); color:var(--navy); font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; display:grid; place-items:center}
+pre{background:var(--navy-deep); color:#E6E4DF; padding:20px 22px; border-radius:12px; overflow-x:auto; font-size:13.5px; line-height:1.65; font-family:ui-monospace,Menlo,monospace; margin:0}
+footer{border-top:1px solid var(--line); padding:40px 0 60px; font-family:'Space Grotesk',sans-serif; font-size:14.5px; color:var(--muted)}
+
+@media (max-width:900px){
+  body{font-size:17.5px}
+  .pgrid,.stats,.cols,.trade{grid-template-columns:repeat(2,1fr)}
+  .pipe{grid-template-columns:repeat(3,1fr)}
+  .sdetail,.model{grid-template-columns:1fr; gap:24px}
+  .scount{text-align:left}
+  .band,.sheet{padding:60px 0}
+}
+@media (max-width:560px){
+  .pgrid,.stats,.trade{grid-template-columns:1fr}
+  .pipe{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important; transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>The same profession writes <em>four different ways</em>.</h1>
+    <p class="sub">CROPS links 29 professional subpopulations across LinkedIn, Reddit, X and Quora, so the same group can be compared on the same subject in four places at once.</p>
+    <p class="authors">
+      <b>Anaant Raj</b><sup>1</sup>, <b>Ayush Raj</b><sup>2</sup>, <b>Lin-Chiun Wang</b><sup>2</sup>,
+      <b>David M. Chan</b><sup>2</sup>, <b>Serina Chang</b><sup>2</sup>, <b>Taranveer Singh</b><sup>1</sup>
+    </p>
+    <p class="affil"><sup>1</sup>Vectorial AI &nbsp;&nbsp; <sup>2</sup>University of California, Berkeley</p>
+    <nav class="links">
+      <a class="pill solid" href="https://arxiv.org/abs/[ARXIV-ID]">Read the paper</a>
+      <a class="pill" href="https://arxiv.org/pdf/[ARXIV-ID]">PDF</a>
+      <a class="pill" href="https://github.com/Vectorial-AI/cross-platform-population-simulation">Code</a>
+      <a class="pill" href="#access">Request the data</a>
+    </nav>
+  </div>
+</header>
+
+<!-- FIGURE 1 -->
+<section class="band" id="fig-cell">
+  <div class="wrap">
+    <p class="figtitle">Figure 1 — Physicians writing about AI in clinical care</p>
+    <h2>One group, one subject, four platforms</h2>
+    <p class="lede" style="max-width:56ch;color:rgba(239,237,232,.82);margin-bottom:26px">
+      These are the same 1,093 posts by the same profession on the same topic, split by where they were written.
+      Pick a behaviour and watch where it goes.
+    </p>
+
+    <div class="seg ui" id="cellSeg" role="group" aria-label="Choose a behaviour"></div>
+
+    <div class="pgrid" id="cellGrid"></div>
+
+    <p class="cap">Share of that platform's posts in the cell carrying each behaviour. LinkedIn 555 posts, X 243, Reddit 184, Quora 111.</p>
+  </div>
+</section>
+
+<!-- PROSE -->
+<section class="sheet">
+  <div class="wrap read">
+    <h2>Why one platform is not enough</h2>
+    <p>A simulator built from a single platform learns that platform's version of a group. Physicians on LinkedIn name their employer in 85% of posts about AI in clinical care. The same physicians on Reddit do it in 26%, and spend their time on what is breaking instead.</p>
+    <p>Neither picture is wrong. Both are partial. If a model is trained on one and asked a question about the other, it answers confidently from a view it never had reason to doubt.</p>
+    <p>So we built the comparison the field was missing: hold <em>who is writing</em> and <em>what they are writing about</em> fixed, and let only the platform vary.</p>
+  </div>
+</section>
+
+<!-- FIGURE 2 -->
+<section class="band" id="fig-pipeline">
+  <div class="wrap">
+    <p class="figtitle">Figure 2 — Dataset construction</p>
+    <h2>From 6.5 million rows to matched cells</h2>
+    <div class="pipe" id="pipeNav" role="tablist" aria-label="Construction stages"></div>
+    <div class="sdetail" id="pipeDetail"></div>
+    <p class="cap">Six stages. The asymmetry in stage 3 is deliberate: identity is declared on LinkedIn and inferred from writing everywhere else, and applying one convention to all four would push its own bias into every sample.</p>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="wrap">
+    <div class="read">
+      <h2>The unit of comparison is a cell</h2>
+      <p>A cell is one profession discussing one topic, observed on each platform. Physicians on AI in clinical care. Backend engineers on build tooling. Within a cell, composition and subject are held constant, so what remains is the platform.</p>
+      <p>Topics come from a shared vocabulary of 4,549 clusters built across all four platforms, which is what makes the comparison possible at all. <strong>89.8% of topics with at least 50 posts appear on all four platforms</strong>, so the overlap is real rather than engineered.</p>
+    </div>
+    <div class="stats" style="margin-top:48px">
+      <div class="stat"><div class="n">4.46M</div><div class="l">posts and comments</div></div>
+      <div class="stat"><div class="n">29</div><div class="l">professional subpopulations</div></div>
+      <div class="stat"><div class="n">4,549</div><div class="l">canonical topics</div></div>
+      <div class="stat"><div class="n">4</div><div class="l">platforms</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FIGURE 3 -->
+<section class="band" id="fig-shift">
+  <div class="wrap">
+    <p class="figtitle">Figure 3 — Aggregate behaviour, LinkedIn against Reddit</p>
+    <h2>What moves, and how far</h2>
+    <p class="lede" style="max-width:58ch;color:rgba(239,237,232,.82);margin-bottom:30px">
+      Averaged over all 29 professions, not one cell. Each line is one behaviour; the gap is the distance between the two platforms.
+    </p>
+    <svg class="slope" id="slope" viewBox="0 0 980 400" role="img" aria-label="Behaviour rates on LinkedIn compared with Reddit"></svg>
+    <p class="cap">58,000 labelled posts, 500 per subpopulation and platform, labelled with the platform withheld. Direction of change agrees across <strong>all 29 professions on nine of the twelve</strong> largest-gap behaviours, with a correlation of 0.96 between profession-level shift profiles.</p>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="wrap read">
+    <h2>The shift is shared</h2>
+    <p>The striking result is not that platforms differ. It is that they differ <em>the same way for everyone</em>. Physicians, lawyers, CTOs and instructional designers all move in the same direction when they move from LinkedIn to Reddit.</p>
+    <p>That regularity is what makes the next question tractable. If the platform applies something close to a common transform, a model might be able to learn it.</p>
+  </div>
+</section>
+
+<!-- FIGURE 4 -->
+<section class="band" id="fig-model">
+  <div class="wrap">
+    <p class="figtitle">Figure 4 — Where each method intervenes</p>
+    <h2>Three ways to move a model across platforms</h2>
+    <p class="lede" style="max-width:58ch;color:rgba(239,237,232,.82);margin-bottom:24px">
+      Every method we benchmark changes the same base model, Llama 3.1 8B Instruct. They differ in <em>where</em> they reach into it.
+    </p>
+    <div class="seg ui" id="modelSeg" role="group" aria-label="Choose a method family"></div>
+    <div class="model">
+      <div class="mstack" id="mstack" aria-hidden="true"></div>
+      <div>
+        <h3 id="mTitle"></h3>
+        <p id="mBody" style="color:rgba(239,237,232,.82);margin:0 0 16px"></p>
+        <p class="note" id="mList" style="margin:0"></p>
+      </div>
+    </div>
+    <p class="cap">Base weights are quantised to 4 bits with NF4. For the parameter-efficient methods the base model is frozen and only the adaptation parameters are trained.</p>
+  </div>
+</section>
+
+<!-- FIGURE 5 -->
+<section class="band" id="fig-trade" style="background:var(--navy-deep)">
+  <div class="wrap">
+    <p class="figtitle">Figure 5 — The open problem</p>
+    <h2>Matching the target costs you the source</h2>
+    <div class="trade">
+      <div class="tbar">
+        <div class="n" style="color:var(--gold)">70%</div>
+        <div class="l">of the distance between an unchanged source post and authentic target posts is closed by the strongest method.</div>
+      </div>
+      <div class="tbar">
+        <div class="n" style="color:var(--rd-d)">The catch</div>
+        <div class="l">The methods that match the target best preserve the least of what the source actually said. Fidelity and preservation pull against each other.</div>
+      </div>
+    </div>
+    <p class="cap">There is no ground truth here, and that is structural: nothing in the data shows how the author of a given post would have written it on another platform. Generated and authentic posts are compared as distributions within matched cells, which is why distributional agreement alone cannot establish that meaning survived.</p>
+  </div>
+</section>
+
+<!-- ACCESS -->
+<section class="sheet" id="access" style="background:var(--bg-tint)">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h2>Getting the data</h2>
+        <p style="font-size:18px">The vocabularies, trait profiles, behavioural codebook, stylometric deltas and all analysis code are open and need no request. They are in the repository.</p>
+        <p style="font-size:18px">The post corpus is different. It contains material written by identifiable people and retrieved under platform terms that do not permit onward redistribution, so an open licence on our own work cannot extend to it.</p>
+        <ol class="steps">
+          <li>Submit the access form with your name, institution and intended research use.</li>
+          <li>Sign the data use agreement, which limits use to non-commercial research and forbids redistribution and re-identification.</li>
+          <li>Receive a time-limited download link. Requests are reviewed individually, typically within two weeks.</li>
+        </ol>
+        <p><a class="pill solid" href="https://www.runvectorial.com/research-data">Request access</a></p>
+      </div>
+      <div>
+        <h2>Citation</h2>
+        <pre><code>@article{raj2026crops,
+  title   = {CROPS: Holistic Simulation of
+             Human Populations Across Platforms},
+  author  = {Raj, Anaant and Raj, Ayush and
+             Wang, Lin-Chiun and Chan, David M. and
+             Chang, Serina and Singh, Taranveer},
+  journal = {arXiv preprint arXiv:[ARXIV-ID]},
+  year    = {2026}
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0 0 6px">Vectorial AI and Berkeley Artificial Intelligence Research.</p>
+    <p style="margin:0">Correspondence to <a href="mailto:anaant@runvectorial.com">anaant@runvectorial.com</a> and <a href="mailto:taran@runvectorial.com">taran@runvectorial.com</a>.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var P = [
+  {k:'li', name:'LinkedIn', n:555, c:'var(--li-d)'},
+  {k:'x',  name:'X',        n:243, c:'var(--xx-d)'},
+  {k:'rd', name:'Reddit',   n:184, c:'var(--rd-d)'},
+  {k:'qu', name:'Quora',    n:111, c:'var(--qu-d)'}
+];
+/* Physician cell, AI in clinical care. Real values, Table 2. */
+var CELL = [
+  {id:'endorse', label:'Endorses the subject',      v:{li:87,x:44,rd:28,qu:42}},
+  {id:'employer',label:'Names an employer',          v:{li:85,x:37,rd:26,qu:10}},
+  {id:'breaks',  label:'Frames by what breaks',      v:{li:11,x:47,rd:60,qu:50}},
+  {id:'casual',  label:'Writes casually',            v:{li:2, x:9, rd:46,qu:18}}
+];
+
+/* ---------- Figure 1 ---------- */
+var seg = document.getElementById('cellSeg'),
+    grid = document.getElementById('cellGrid'),
+    current = 'all';
+
+CELL.concat([{id:'all',label:'All four'}]).forEach(function(b){
+  var btn = document.createElement('button');
+  btn.textContent = b.label;
+  btn.setAttribute('aria-pressed', b.id === 'all' ? 'true' : 'false');
+  btn.addEventListener('click', function(){
+    current = b.id;
+    [].forEach.call(seg.children, function(c){ c.setAttribute('aria-pressed', String(c === btn)); });
+    drawCell(true);
+  });
+  seg.appendChild(btn);
+});
+
+function drawCell(animate){
+  var rows = current === 'all' ? CELL : CELL.filter(function(r){ return r.id === current; });
+  grid.innerHTML = '';
+  P.forEach(function(p){
+    var card = document.createElement('div'); card.className = 'pcard';
+    var h = document.createElement('div'); h.className = 'pname'; h.textContent = p.name; h.style.color = p.c;
+    var n = document.createElement('div'); n.className = 'pn'; n.textContent = p.n + ' posts';
+    card.appendChild(h); card.appendChild(n);
+    rows.forEach(function(r){
+      var val = r.v[p.k];
+      var wrapEl = document.createElement('div'); wrapEl.className = 'bar';
+      var lab = document.createElement('div'); lab.className = 'blab';
+      lab.innerHTML = '<span>' + r.label + '</span><span>' + val + '%</span>';
+      var track = document.createElement('div'); track.className = 'btrack';
+      var fill = document.createElement('div'); fill.className = 'bfill';
+      fill.style.background = p.c;
+      track.appendChild(fill); wrapEl.appendChild(lab); wrapEl.appendChild(track);
+      card.appendChild(wrapEl);
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){ fill.style.width = val + '%'; });
+      });
+    });
+    grid.appendChild(card);
+  });
+}
+
+/* ---------- Figure 2 ---------- */
+var STAGES = [
+  {t:'Define subpopulations', h:'29 professional groups',
+   d:'Each group gets a written description and a qualification rubric: membership criteria, six to ten categories of evidence, and relevance rules. The authors review and edit every one.',
+   n:'29', nl:'professions, across seven occupational domains'},
+  {t:'Find candidates', h:'Retrieval per platform',
+   d:'The description and rubric are shared across all four platforms, but the retrieval step is not. Each platform exposes professional identity differently, so each gets its own search.',
+   n:'4', nl:'platforms searched independently'},
+  {t:'Qualify them', h:'Declared, or inferred',
+   d:'On LinkedIn we compare a declared job title to the rubric. On Reddit, Quora and X a model classifies each post against the rubric, then judges whether the author is a member of the profession rather than someone who writes about it. Non-qualifying authors are dropped.',
+   n:'2', nl:'qualification routes, deliberately not unified'},
+  {t:'Collect and clean', h:'Full post histories',
+   d:'For every qualified practitioner we take all retrievable posts and comments, including activity outside the communities used to find them, then run fifteen rule-based filters in a fixed order.',
+   n:'15', nl:'rule-based filters over 6.5M raw rows'},
+  {t:'Build the vocabulary', h:'Topics become cells',
+   d:'Posts are assigned to a canonical topic vocabulary built across all four platforms. A profession crossed with a topic is a cell, and the cell is the unit every later measurement uses.',
+   n:'4,549', nl:'canonical topics'},
+  {t:'Describe behaviour', h:'Three layers',
+   d:'Each subpopulation is described on each platform through traits, the dispositions behind what they post; aspects, the evaluative dimensions they foreground; and style, measured over 1,352 stylometric features.',
+   n:'4.46M', nl:'posts in the cleaned corpus'}
+];
+var pipeNav = document.getElementById('pipeNav'),
+    pipeDetail = document.getElementById('pipeDetail'),
+    pipeIdx = 0, pipeTimer = null, pipeTouched = false;
+
+STAGES.forEach(function(s, i){
+  var b = document.createElement('button');
+  b.className = 'stage'; b.setAttribute('role','tab');
+  b.setAttribute('aria-selected', String(i === 0));
+  b.innerHTML = '<div class="si">Stage ' + (i+1) + '</div><div class="st">' + s.t + '</div>';
+  b.addEventListener('click', function(){ pipeTouched = true; stopPipe(); setStage(i); });
+  pipeNav.appendChild(b);
+});
+
+function setStage(i){
+  pipeIdx = i;
+  [].forEach.call(pipeNav.children, function(c, j){ c.setAttribute('aria-selected', String(j === i)); });
+  var s = STAGES[i];
+  pipeDetail.innerHTML =
+    '<div><h3>' + s.h + '</h3><p>' + s.d + '</p></div>' +
+    '<div class="scount"><div class="n">' + s.n + '</div><div class="l">' + s.nl + '</div></div>';
+}
+function startPipe(){
+  if (pipeTimer || pipeTouched) return;
+  pipeTimer = setInterval(function(){ setStage((pipeIdx + 1) % STAGES.length); }, 4200);
+}
+function stopPipe(){ clearInterval(pipeTimer); pipeTimer = null; }
+setStage(0);
+
+/* ---------- Figure 3 ---------- */
+/* Aggregate LinkedIn vs Reddit, all 29 professions. Real values from the paper. */
+var SHIFT = [
+  {l:'Expresses enthusiasm',        li:77, rd:14},
+  {l:'Any front-stage move',        li:90, rd:null},
+  {l:'Discloses failure or struggle', li:6,  rd:40},
+  {l:'Hedges',                      li:4,  rd:38},
+  {l:'Asks for help',               li:1,  rd:23}
+].filter(function(d){ return d.rd !== null; });
+
+function drawSlope(){
+  var svg = document.getElementById('slope');
+  if (svg.dataset.drawn) return;
+  svg.dataset.drawn = '1';
+  var W = 980, H = 400, padT = 54, padB = 40, xL = 300, xR = 700;
+  var y = function(v){ return padT + (100 - v) / 100 * (H - padT - padB); };
+  var ns = 'http://www.w3.org/2000/svg';
+  function el(t, a){ var e = document.createElementNS(ns, t); for (var k in a) e.setAttribute(k, a[k]); return e; }
+
+  [['LinkedIn', xL, 'var(--li-d)'], ['Reddit', xR, 'var(--rd-d)']].forEach(function(c){
+    var t = el('text', {x:c[1], y:30, 'text-anchor':'middle', fill:c[2], 'font-size':17, 'font-weight':600});
+    t.textContent = c[0]; svg.appendChild(t);
+  });
+  [0,25,50,75,100].forEach(function(g){
+    svg.appendChild(el('line', {x1:xL, y1:y(g), x2:xR, y2:y(g), stroke:'rgba(255,255,255,.07)', 'stroke-width':1}));
+  });
+
+  SHIFT.forEach(function(d, i){
+    var y1 = y(d.li), y2 = y(d.rd);
+    var line = el('line', {x1:xL, y1:y1, x2:xL, y2:y1, stroke:'rgba(255,255,255,.34)', 'stroke-width':2, 'stroke-linecap':'round'});
+    svg.appendChild(line);
+    svg.appendChild(el('circle', {cx:xL, cy:y1, r:6, fill:'var(--li-d)'}));
+    var c2 = el('circle', {cx:xL, cy:y1, r:6, fill:'var(--rd-d)'});
+    svg.appendChild(c2);
+
+    var lab = el('text', {x:xL - 22, y:y1 + 5, 'text-anchor':'end', fill:'rgba(239,237,232,.86)', 'font-size':15});
+    lab.textContent = d.l; svg.appendChild(lab);
+    var v1 = el('text', {x:xL - 22, y:y1 + 5, 'text-anchor':'end', fill:'transparent', 'font-size':15});
+    svg.appendChild(v1);
+    var pct1 = el('text', {x:xL + 16, y:y1 + 5, fill:'var(--li-d)', 'font-size':14, 'font-weight':600});
+    pct1.textContent = d.li + '%'; svg.appendChild(pct1);
+    var pct2 = el('text', {x:xR + 16, y:y1 + 5, fill:'var(--rd-d)', 'font-size':14, 'font-weight':600, opacity:0});
+    pct2.textContent = d.rd + '%'; svg.appendChild(pct2);
+
+    setTimeout(function(){
+      line.style.transition = 'all 1.05s cubic-bezier(.22,.9,.3,1)';
+      c2.style.transition = 'all 1.05s cubic-bezier(.22,.9,.3,1)';
+      pct2.style.transition = 'opacity .5s .55s';
+      line.setAttribute('x2', xR); line.setAttribute('y2', y2);
+      c2.setAttribute('cx', xR); c2.setAttribute('cy', y2);
+      pct2.setAttribute('y', y2 + 5); pct2.setAttribute('opacity', 1);
+    }, 180 + i * 130);
+  });
+}
+
+/* ---------- Figure 4 ---------- */
+var METHODS = [
+  {id:'prompt', tab:'Prompting', title:'Change what the model is told',
+   body:'The weights are untouched. The transfer happens entirely in the input: a zero-shot instruction, real target-platform posts as exemplars, or a statement of which evaluative aspects the target platform foregrounds for this topic.',
+   list:'llm_rewrite · llm_fewshot · aspect_prompt · plan_then_transfer',
+   lit:[0]},
+  {id:'peft', tab:'Parameter-efficient', title:'Change a small part of the weights',
+   body:'The base model is frozen. A small set of new parameters is trained by conditional language modelling on authentic target-platform posts, then carried at inference.',
+   list:'soft prompt tuning · LoRA · LoReFT',
+   lit:[1,2,3,4,5,6,7,8]},
+  {id:'steer', tab:'Activation steering', title:'Change the activations as it runs',
+   body:'Nothing is trained into the weights at all. A direction is fitted in the model’s representation space and added during generation, shifting the output without altering a single parameter.',
+   list:'steering vectors · angular steering · DSAS',
+   lit:[4,5,6]}
+];
+var mSeg = document.getElementById('modelSeg'),
+    mStack = document.getElementById('mstack'),
+    mTitle = document.getElementById('mTitle'),
+    mBody = document.getElementById('mBody'),
+    mList = document.getElementById('mList');
+
+var LAYERS = ['Prompt tokens','Embedding','Layer 1','Layer 2','Layer 3','Layer 4','Layer 5','Layer 6','Output head'];
+LAYERS.forEach(function(n){
+  var d = document.createElement('div'); d.className = 'layer'; d.textContent = n; mStack.appendChild(d);
+});
+
+METHODS.forEach(function(m, i){
+  var b = document.createElement('button');
+  b.textContent = m.tab;
+  b.setAttribute('aria-pressed', String(i === 0));
+  b.addEventListener('click', function(){
+    [].forEach.call(mSeg.children, function(c){ c.setAttribute('aria-pressed', String(c === b)); });
+    setMethod(m);
+  });
+  mSeg.appendChild(b);
+});
+function setMethod(m){
+  mTitle.textContent = m.title;
+  mBody.textContent = m.body;
+  mList.textContent = m.list;
+  [].forEach.call(mStack.children, function(el, i){
+    el.classList.toggle('lit', m.lit.indexOf(i) !== -1);
+  });
+}
+setMethod(METHODS[0]);
+
+/* ---------- reveal on view ---------- */
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce){
+  drawCell(false); drawSlope();
+} else {
+  drawCell(true);
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      if (e.target.id === 'fig-shift') drawSlope();
+      if (e.target.id === 'fig-pipeline') startPipe();
+      if (e.target.id === 'fig-cell') drawCell(true);
+    });
+  }, {threshold:.25});
+  ['fig-cell','fig-pipeline','fig-shift'].forEach(function(id){
+    var n = document.getElementById(id); if (n) io.observe(n);
+  });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) stopPipe();
+  });
+}
+})();
+</script>
+</body>
+</html>
