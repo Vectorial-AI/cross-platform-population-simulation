@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+/data/
+/data_v3/
+runs/
+
+# Bulk source exports and released artifacts — distributed separately, not via git
+final_dataset_v*.csv
+/data_v4/
+/aspects_v4/
+/posttype_v4/
+/traits/
+/s4_tables/
+canonical_topic_map_v*.json
+stylo_deltas.json
+*.jsonl
+*.parquet
+
+# macOS / editor cruft
+.DS_Store
+.ndif-backup

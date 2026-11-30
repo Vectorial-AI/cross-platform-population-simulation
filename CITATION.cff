@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use this software or the CROPS dataset, please cite the paper below."
+title: "CROPS: cross-platform population simulation"
+abstract: >-
+  Evaluation harness and corpus-construction code for CROPS, a cross-platform
+  dataset linking what 29 professional subpopulations say, and how they say it,
+  across LinkedIn, Reddit, X and Quora.
+type: software
+repository-code: "https://github.com/Vectorial-AI/cross-platform-population-simulation"
+url: "https://www.runvectorial.com/research-data"
+license: MIT
+authors:
+  - given-names: Anaant
+    family-names: Raj
+    affiliation: "Vectorial AI"
+  - given-names: Ayush
+    family-names: Raj
+    affiliation: "University of California, Berkeley"
+  - given-names: Lin-Chiun
+    family-names: Wang
+    affiliation: "University of California, Berkeley"
+  - given-names: "David M."
+    family-names: Chan
+    affiliation: "University of California, Berkeley"
+  - given-names: Serina
+    family-names: Chang
+    affiliation: "University of California, Berkeley"
+  - given-names: Taranveer
+    family-names: Singh
+    affiliation: "Vectorial AI"
+preferred-citation:
+  type: article
+  title: "CROss Domain Platform Simulation (CROPS): Holistic Simulation of Human Populations Across Platforms"
+  year: 2026
+  journal: "arXiv preprint"
+  url: "https://arxiv.org/abs/ARXIVID"
+  authors:
+    - given-names: Anaant
+      family-names: Raj
+    - given-names: Ayush
+      family-names: Raj
+    - given-names: Lin-Chiun
+      family-names: Wang
+    - given-names: "David M."
+      family-names: Chan
+    - given-names: Serina
+      family-names: Chang
+    - given-names: Taranveer
+      family-names: Singh
