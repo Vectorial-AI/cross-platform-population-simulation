@@ -5,7 +5,7 @@ Populations Across Platforms**.
 
 | | |
 |---|---|
-| Paper | [arXiv:ARXIVID](https://arxiv.org/abs/ARXIVID) |
+| Paper | [arXiv:2612.04410](https://arxiv.org/abs/2612.04410) |
 | Dataset access | [runvectorial.com/research-data](https://www.runvectorial.com/research-data) |
 | License | [MIT](LICENSE) (code only; the dataset has its own terms) |
 
@@ -283,9 +283,9 @@ paper, and `--pool subset` reproduces `score.py` for comparison with
              Human Populations Across Platforms}},
   author  = {Raj, Anaant and Raj, Ayush and Wang, Lin-Chiun and
              Chan, David M. and Chang, Serina and Singh, Taranveer},
-  journal = {arXiv preprint arXiv:ARXIVID},
+  journal = {arXiv preprint arXiv:2612.04410},
   year    = {2026},
-  url     = {https://arxiv.org/abs/ARXIVID}
+  url     = {https://arxiv.org/abs/2612.04410}
 }
 ```
 
