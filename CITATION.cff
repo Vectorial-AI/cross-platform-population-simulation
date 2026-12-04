@@ -33,7 +33,15 @@ preferred-citation:
   title: "CROss Domain Platform Simulation (CROPS): Holistic Simulation of Human Populations Across Platforms"
   year: 2026
   journal: "arXiv preprint"
+  doi: "10.48550/arXiv.2612.04410"
   url: "https://arxiv.org/abs/2612.04410"
+  identifiers:
+    - type: doi
+      value: "10.48550/arXiv.2612.04410"
+      description: "arXiv DOI for the preprint"
+    - type: other
+      value: "arXiv:2612.04410"
+      description: "arXiv identifier"
   authors:
     - given-names: Anaant
       family-names: Raj

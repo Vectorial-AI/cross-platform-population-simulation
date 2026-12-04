@@ -279,13 +279,19 @@ paper, and `--pool subset` reproduces `score.py` for comparison with
 
 ```bibtex
 @article{raj2026crops,
-  title   = {{CROss Domain Platform Simulation (CROPS): Holistic Simulation of
-             Human Populations Across Platforms}},
-  author  = {Raj, Anaant and Raj, Ayush and Wang, Lin-Chiun and
-             Chan, David M. and Chang, Serina and Singh, Taranveer},
-  journal = {arXiv preprint arXiv:2612.04410},
-  year    = {2026},
-  url     = {https://arxiv.org/abs/2612.04410}
+  title         = {{CROss Domain Platform Simulation (CROPS):
+                    Holistic Simulation of Human Populations
+                    Across Platforms}},
+  author        = {Raj, Anaant and Raj, Ayush and
+                   Wang, Lin-Chiun and Chan, David M. and
+                   Chang, Serina and Singh, Taranveer},
+  year          = {2026},
+  journal       = {arXiv preprint arXiv:2612.04410},
+  eprint        = {2612.04410},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SI},
+  doi           = {10.48550/arXiv.2612.04410},
+  url           = {https://arxiv.org/abs/2612.04410}
 }
 ```
 
